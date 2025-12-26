@@ -1,0 +1,364 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<PluginDefinition xmlns="http://schemas.qsc.com/Q-SYS/Q-SYS_Plugin_Definition/1.0">
+  <PluginInfo>
+    <Name>Audac NIO240</Name>
+    <Category>Audio</Category>
+    <Version>1.0.0.0</Version>
+    <Description>Control plugin for Audac NIO240</Description>
+  </PluginInfo>
+  <Properties>
+    <Property Name="Debug Print" Type="boolean" Default="true" />
+  </Properties>
+  <Controls>
+    <!-- System Controls -->
+    <Control Name="IPAddress" Type="Text" />
+    <Control Name="Port" Type="Integer" Default="5001" />
+    <Control Name="Status" Type="Text" PinStyle="Output" />
+    <Control Name="Connect" Type="Boolean" PinStyle="Input" />
+    
+    <!-- Input Controls (4 Inputs) -->
+    <Control Name="In_Mute_1" Type="Boolean" PinStyle="Both" />
+    <Control Name="In_Gain_1" Type="Knob" PinStyle="Both" />
+    <Control Name="In_Mute_2" Type="Boolean" PinStyle="Both" />
+    <Control Name="In_Gain_2" Type="Knob" PinStyle="Both" />
+    <Control Name="In_Mute_3" Type="Boolean" PinStyle="Both" />
+    <Control Name="In_Gain_3" Type="Knob" PinStyle="Both" />
+    <Control Name="In_Mute_4" Type="Boolean" PinStyle="Both" />
+    <Control Name="In_Gain_4" Type="Knob" PinStyle="Both" />
+    
+    <!-- Input Stereo Pairing -->
+    <Control Name="In_Stereo_1_2" Type="Boolean" PinStyle="Both" />
+    <Control Name="In_Stereo_3_4" Type="Boolean" PinStyle="Both" />
+
+    <!-- Output Controls (4 Outputs) -->
+    <Control Name="Out_Mute_1" Type="Boolean" PinStyle="Both" />
+    <Control Name="Out_Gain_1" Type="Knob" PinStyle="Both" />
+    <Control Name="Out_Mute_2" Type="Boolean" PinStyle="Both" />
+    <Control Name="Out_Gain_2" Type="Knob" PinStyle="Both" />
+    <Control Name="Out_Mute_3" Type="Boolean" PinStyle="Both" />
+    <Control Name="Out_Gain_3" Type="Knob" PinStyle="Both" />
+    <Control Name="Out_Mute_4" Type="Boolean" PinStyle="Both" />
+    <Control Name="Out_Gain_4" Type="Knob" PinStyle="Both" />
+
+    <!-- Output Stereo Pairing -->
+    <Control Name="Out_Stereo_1_2" Type="Boolean" PinStyle="Both" />
+    <Control Name="Out_Stereo_3_4" Type="Boolean" PinStyle="Both" />
+  </Controls>
+  
+  <ControlLayout>
+    <Group Orientation="Horizontal" Title="Header">
+       <Label>AUDAC</Label>
+       <Label>User Logo</Label>
+    </Group>
+    
+    <Group Orientation="Vertical" Title="Settings">
+      <Control Name="IPAddress" />
+      <Control Name="Port" />
+      <Control Name="Connect" />
+      <Control Name="Status" />
+    </Group>
+    
+    <Group Orientation="Horizontal" Title="Inputs">
+      <!-- Input 1 -->
+      <Group Orientation="Vertical">
+        <Label>In 1</Label>
+        <Control Name="In_Gain_1" />
+        <Control Name="In_Mute_1" />
+      </Group>
+      
+      <!-- Link 1-2 -->
+      <Group Orientation="Vertical">
+        <Label>Link</Label>
+        <Control Name="In_Stereo_1_2" />
+      </Group>
+
+      <!-- Input 2 -->
+      <Group Orientation="Vertical">
+        <Label>In 2</Label>
+        <Control Name="In_Gain_2" />
+        <Control Name="In_Mute_2" />
+      </Group>
+
+      <!-- Spacer -->
+      <Group Orientation="Vertical"><Label> </Label></Group>
+
+      <!-- Input 3 -->
+      <Group Orientation="Vertical">
+        <Label>In 3</Label>
+        <Control Name="In_Gain_3" />
+        <Control Name="In_Mute_3" />
+      </Group>
+      
+      <!-- Link 3-4 -->
+      <Group Orientation="Vertical">
+        <Label>Link</Label>
+        <Control Name="In_Stereo_3_4" />
+      </Group>
+      
+      <!-- Input 4 -->
+      <Group Orientation="Vertical">
+        <Label>In 4</Label>
+        <Control Name="In_Gain_4" />
+        <Control Name="In_Mute_4" />
+      </Group>
+    </Group>
+
+    <Group Orientation="Horizontal" Title="Outputs">
+      <!-- Output 1 -->
+      <Group Orientation="Vertical">
+        <Label>Out 1</Label>
+        <Control Name="Out_Gain_1" />
+        <Control Name="Out_Mute_1" />
+      </Group>
+      
+      <!-- Link 1-2 -->
+      <Group Orientation="Vertical">
+        <Label>Link</Label>
+        <Control Name="Out_Stereo_1_2" />
+      </Group>
+
+      <!-- Output 2 -->
+      <Group Orientation="Vertical">
+        <Label>Out 2</Label>
+        <Control Name="Out_Gain_2" />
+        <Control Name="Out_Mute_2" />
+      </Group>
+
+      <!-- Spacer -->
+      <Group Orientation="Vertical"><Label> </Label></Group>
+
+      <!-- Output 3 -->
+      <Group Orientation="Vertical">
+        <Label>Out 3</Label>
+        <Control Name="Out_Gain_3" />
+        <Control Name="Out_Mute_3" />
+      </Group>
+      
+      <!-- Link 3-4 -->
+      <Group Orientation="Vertical">
+        <Label>Link</Label>
+        <Control Name="Out_Stereo_3_4" />
+      </Group>
+      
+      <!-- Output 4 -->
+      <Group Orientation="Vertical">
+        <Label>Out 4</Label>
+        <Control Name="Out_Gain_4" />
+        <Control Name="Out_Mute_4" />
+      </Group>
+    </Group>
+  </ControlLayout>
+  
+  <Script>
+    <![CDATA[
+      -- Audac NIO240 Plugin Script
+      
+      -- Constants
+      local MAX_INPUTS = 4
+      local MAX_OUTPUTS = 4
+      
+      -- Controls
+      local txtIP = Controls.IPAddress
+      local numPort = Controls.Port
+      local btnConnect = Controls.Connect
+      local txtStatus = Controls.Status
+      
+      -- Arrays for controls
+      local ctlInMute = {}
+      local ctlInGain = {}
+      local ctlOutMute = {}
+      local ctlOutGain = {}
+      
+      local ctlInStereo = {Controls.In_Stereo_1_2, Controls.In_Stereo_3_4}
+      local ctlOutStereo = {Controls.Out_Stereo_1_2, Controls.Out_Stereo_3_4}
+      
+      for i = 1, MAX_INPUTS do
+        ctlInMute[i] = Controls["In_Mute_"..i]
+        ctlInGain[i] = Controls["In_Gain_"..i]
+      end
+      
+      for i = 1, MAX_OUTPUTS do
+        ctlOutMute[i] = Controls["Out_Mute_"..i]
+        ctlOutGain[i] = Controls["Out_Gain_"..i]
+      end
+      
+      -- TCP Socket
+      local sock = TcpSocket.New()
+      sock.ReadTimeout = 0
+      sock.WriteTimeout = 0
+      sock.ReconnectTimeout = 5
+      
+      -- Helper Functions
+      function Debug(msg)
+        if Properties["Debug Print"].Value then
+          print(msg)
+        end
+      end
+      
+      function UpdateStatus(state, msg)
+        if msg then
+          txtStatus.String = state .. ": " .. msg
+        else
+          txtStatus.String = state
+        end
+      end
+
+      -- Command Construction (Placeholder for actual protocol)
+      function SendCommand(cmd)
+        if sock.IsConnected then
+          sock:Write(cmd .. "\r\n")
+          Debug("Sent: " .. cmd)
+        else
+          Debug("Not Connected. Cannot send: " .. cmd)
+        end
+      end
+      
+      function SetMute(channelType, channel, state)
+        -- Example: #|Q001|web|in1|mute|1|U|return|
+        local cmdType = (channelType == "input") and "IN" or "OUT"
+        local val = state and "1" or "0"
+        local cmd = string.format("SET %s %d MUTE %s", cmdType, channel, val) 
+        SendCommand(cmd)
+      end
+      
+      function SetGain(channelType, channel, value)
+        local cmdType = (channelType == "input") and "IN" or "OUT"
+        local cmd = string.format("SET %s %d GAIN %d", cmdType, channel, math.floor(value))
+        SendCommand(cmd)
+      end
+
+      -- Event Handlers
+      
+      -- Connection
+      btnConnect.EventHandler = function()
+        if btnConnect.Boolean then
+          sock:Connect(txtIP.String, numPort.Value)
+          UpdateStatus("Connecting")
+        else
+          sock:Disconnect()
+          UpdateStatus("Disconnected")
+        end
+      end
+      
+      sock.Connected = function()
+        UpdateStatus("Connected")
+        -- Poll for initial state if needed
+      end
+      
+      sock.Reconnect = function()
+        UpdateStatus("Reconnecting")
+      end
+      
+      sock.Closed = function()
+        UpdateStatus("Closed")
+        if btnConnect.Boolean then 
+            -- Auto reconnect handled by socket object usually or needs logic
+        end
+      end
+      
+      sock.Error = function(t, err)
+        UpdateStatus("Error", err)
+      end
+      
+      sock.Data = function()
+        local line = sock:ReadLine(TcpSocket.EOL.Any)
+        while line do
+          Debug("Received: " .. line)
+          -- Parse logic here
+          line = sock:ReadLine(TcpSocket.EOL.Any)
+        end
+      end
+      
+      -- Input Controls
+      for i = 1, MAX_INPUTS do
+        ctlInMute[i].EventHandler = function()
+          SetMute("input", i, ctlInMute[i].Boolean)
+          
+          -- Handle Stereo Pairing logic
+          local pairIdx = math.ceil(i / 2)
+          if ctlInStereo[pairIdx].Boolean then
+            -- Find partner
+            local partner = (i % 2 == 1) and (i + 1) or (i - 1)
+            if ctlInMute[partner].Boolean ~= ctlInMute[i].Boolean then
+                ctlInMute[partner].Boolean = ctlInMute[i].Boolean
+                SetMute("input", partner, ctlInMute[i].Boolean)
+            end
+          end
+        end
+        
+        ctlInGain[i].EventHandler = function()
+          SetGain("input", i, ctlInGain[i].Value)
+          
+          -- Handle Stereo Pairing
+           local pairIdx = math.ceil(i / 2)
+           if ctlInStereo[pairIdx].Boolean then
+             local partner = (i % 2 == 1) and (i + 1) or (i - 1)
+             if ctlInGain[partner].Value ~= ctlInGain[i].Value then
+                 ctlInGain[partner].Value = ctlInGain[i].Value
+                 SetGain("input", partner, ctlInGain[i].Value)
+             end
+           end
+        end
+      end
+      
+      -- Output Controls
+       for i = 1, MAX_OUTPUTS do
+        ctlOutMute[i].EventHandler = function()
+          SetMute("output", i, ctlOutMute[i].Boolean)
+          
+          -- Stereo
+          local pairIdx = math.ceil(i / 2)
+           if ctlOutStereo[pairIdx].Boolean then
+            local partner = (i % 2 == 1) and (i + 1) or (i - 1)
+            if ctlOutMute[partner].Boolean ~= ctlOutMute[i].Boolean then
+                ctlOutMute[partner].Boolean = ctlOutMute[i].Boolean
+                SetMute("output", partner, ctlOutMute[i].Boolean)
+            end
+          end
+        end
+        
+        ctlOutGain[i].EventHandler = function()
+          SetGain("output", i, ctlOutGain[i].Value)
+          
+           -- Stereo
+           local pairIdx = math.ceil(i / 2)
+           if ctlOutStereo[pairIdx].Boolean then
+             local partner = (i % 2 == 1) and (i + 1) or (i - 1)
+             if ctlOutGain[partner].Value ~= ctlOutGain[i].Value then
+                 ctlOutGain[partner].Value = ctlOutGain[i].Value
+                 SetGain("output", partner, ctlOutGain[i].Value)
+             end
+           end
+        end
+      end
+      
+      -- Stereo Toggle Handlers (Sync values when enabled)
+      for i = 1, 2 do
+        ctlInStereo[i].EventHandler = function()
+          if ctlInStereo[i].Boolean then
+            -- Copy odd to even
+            local odd = (i * 2) - 1
+            local even = i * 2
+            ctlInMute[even].Boolean = ctlInMute[odd].Boolean
+            ctlInGain[even].Value = ctlInGain[odd].Value
+            SetMute("input", even, ctlInMute[odd].Boolean)
+            SetGain("input", even, ctlInGain[odd].Value)
+          end
+        end
+        
+        ctlOutStereo[i].EventHandler = function()
+           if ctlOutStereo[i].Boolean then
+            -- Copy odd to even
+            local odd = (i * 2) - 1
+            local even = i * 2
+            ctlOutMute[even].Boolean = ctlOutMute[odd].Boolean
+            ctlOutGain[even].Value = ctlOutGain[odd].Value
+            SetMute("output", even, ctlOutMute[odd].Boolean)
+            SetGain("output", even, ctlOutGain[odd].Value)
+          end
+        end
+      end
+      
+    ]]>
+  </Script>
+</PluginDefinition>
